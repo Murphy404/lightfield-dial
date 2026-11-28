@@ -21,6 +21,7 @@ node_modules/
 dist/
 coverage/
 exports/
+screenshots/local-preview.png
 lightfield-bubbles.html
 lightfield-membrane.html
 lightfield-focus.html

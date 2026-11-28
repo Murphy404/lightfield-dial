@@ -76,7 +76,7 @@ try {
     await background.close();
   }
   if (process.argv.includes('--screenshot')) {
-    await page.screenshot({ path: fileURLToPath(new URL('screenshots/editor.png', import.meta.url)) });
+    await page.screenshot({ path: fileURLToPath(new URL('screenshots/local-preview.png', import.meta.url)) });
   }
   assert.deepEqual(errors, []);
   assert.deepEqual(external, []);

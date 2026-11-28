@@ -5,7 +5,7 @@ Project: Lightfield Dial · 衬光台. Public repository: https://github.com/Mur
 - The author confirmed exclusive ownership and no contractual restriction on release on 2026-11-27.
 - License: MIT, Copyright (c) 2026 Murphy Lyu. Display credit: Murphy Lyu · Sanyu Lab.
 - Release scope: this standalone directory only; no Portfolio or GPAS files or Git history are included.
-- Runtime: static HTML/CSS/JavaScript and native Canvas 2D. No package installation, build, API, database, external font, image, or runtime library is required. The preview screenshot is generated from the local app.
+- Runtime: static HTML/CSS/JavaScript and native Canvas 2D. No package installation, build, API, database, external font, image, or runtime library is required. README screenshots were supplied by the author and show the hosted version. Optional test captures use a separate ignored file to preserve the selected screenshots.
 - Manual source inspection and a pattern-based secret scan found no credentials or private service endpoints in the release files. This is not a guarantee of exhaustive secret detection. No pre-existing Git history exists in this standalone release directory.
 - No third-party runtime code or bundled assets were identified by source inspection; provenance cannot be proved solely from the source. Playwright is an optional maintainer test tool and is not bundled in the app or exports.
 - Browser smoke checks passed after renaming: local serving, save/reset, all three modes, background-only downloads, complete MIT notice, editor/export canvas comparison, reduced motion, and no remote HTTP requests. See `smoke.mjs`; it requires an externally installed Playwright module and Chrome, not needed by end users.

@@ -1,12 +1,14 @@
 # Lightfield Dial · 衬光台
 
-Tune an animated backdrop for your interface. Export it as a single HTML file.
+Create an animated background for your interface. Pick your own colors, tune its motion and softness, then export a standalone HTML file.
 
 Lightfield Dial started as a tool I made for myself: I wanted to tune the backdrop for an interface I was delivering without repeatedly editing animation code.
 
 Created by Murphy Lyu · Sanyu Lab
 
-![Lightfield Dial editor with the membrane preset](screenshots/editor.png)
+![Animated background with live shape, motion, and lighting controls](screenshots/editor.png)
+
+Screenshots show the hosted version, titled 流光背景调节台.
 
 ## Live Demo
 
@@ -16,10 +18,21 @@ The hosted demo is the earlier Chinese-language version, titled 流光背景调�
 
 ## Features
 
-- Preview three animated forms: Bubbles (大泡泡), Membrane (连生膜), and Focus (聚焦场).
-- Adjust motion, shape, edge softness, interior lighting, and a three-color palette in real time.
-- Use `E` to hide or show the controls. Save settings locally with **保存参数** or return to defaults with **恢复基准**.
-- Download a standalone animated background with **导出背景 HTML**.
+- **Choose a form:** Bubbles (大泡泡), Membrane (连生膜), or Focus (聚焦场), with a live background preview.
+- **Make the palette yours:** choose any color for each of the three color inputs; mint, aqua, and ice blue are just the starting colors. Adjust color intensity, color-field blur, and the white overlay to fit your interface.
+- **Shape the motion:** control speed, travel range, deformation, and shape size; adjust connection width in Membrane mode.
+- **Tune the light:** adjust surface visibility, edge softness and brightness, plus the speed, travel, detail, and density of the interior light field. Inspect the surface structure or compare the softened effect.
+- **Keep your settings:** pause the animation, save parameters in your browser, restore defaults, or press `E` to hide the controls.
+- **Take it with you:** export a self-contained background HTML file with no editor UI, external dependencies, or visible branding required.
+
+<details>
+<summary>Color and softness controls</summary>
+
+Each color swatch opens a color picker. The three colors can all be replaced; the background is not limited to the default green and blue palette.
+
+<img src="screenshots/colors.png" alt="Color-field blur, white overlay, color intensity, and three editable color swatches" width="360">
+
+</details>
 
 ## Run locally
 
@@ -43,6 +56,15 @@ Exports can be used in personal and commercial projects, including client sites 
 
 ## 中文简介
 
-给界面调一层刚刚好的动态背景。
+自由配色，调节流动与柔化，给界面做一层刚刚好的动态背景，再导出为独立 HTML。
 
-衬光台是一款流光背景调节工具，原本是我给自己做的，用来给交付的界面找到合适的动态背景。可以实时调整三种曲面、流动、柔化和配色，再导出不含调节面板的独立 HTML。打开 `index.html` 即可使用，无需安装依赖。导出背景可免费商用，无需展示品牌署名，但请保留随代码附带的 MIT 版权和许可声明。
+衬光台原本是我给自己做的工具，用来给交付的界面找到合适的动态背景。
+
+- **三种形态**：大泡泡、连生膜、聚焦场，调整时实时预览。
+- **自由换色**：点击三个色块，分别选择任意颜色；薄荷绿、水青色、冷蓝色只是初始配色。还能调整色彩浓度、色场柔化和白色覆盖。
+- **形状与动态**：调整流速、活动范围、形变幅度、形体大小，以及连生膜的连接宽度。
+- **曲面与光场**：分别调节曲面显现、轮廓柔化、边缘亮度和内部光场的速度、流幅、层次、密集度，支持查看曲面结构和柔化效果对比。
+- **预览与保存**：暂停动态、按 `E` 隐藏面板、本地保存参数或恢复基准。
+- **独立导出**：导出仅含背景的 HTML，无编辑面板、无外部运行依赖，可直接用于个人或商业项目。
+
+打开 `index.html` 即可使用，无需安装依赖。导出背景无需展示品牌署名，但请保留随代码附带的 MIT 版权和许可声明。
