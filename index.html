@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="衬光台：给界面调一层刚刚好的动态背景，导出为独立 HTML。">
+<meta name="theme-color" content="#f8fbfa">
+<meta property="og:site_name" content="Sanyu Lab">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Lightfield Dial · 衬光台">
+<meta property="og:description" content="把难以凭感觉反复调试的动态背景，变成一组可以观察、调节与导出的参数。">
+<title>Lightfield Dial · 衬光台</title>
+<style>
+:root{font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;color:#31554e;background:#fff}*{box-sizing:border-box}body{margin:0;overflow:hidden}#scene{position:fixed;inset:-100px;pointer-events:none}#scene canvas{position:absolute;inset:0}#veil-layer{position:absolute;inset:0;background:#fff}canvas{width:100%;height:100%;display:block}.panel{position:fixed;left:20px;top:20px;bottom:20px;width:294px;display:flex;flex-direction:column;background:#fbfdfcf5;border:1px solid #dce8e3;border-radius:16px;box-shadow:0 14px 55px #295e4910;z-index:2}.head{padding:20px;border-bottom:1px solid #e4ece8}.head h1{font-size:16px;letter-spacing:-.3px;margin:0 0 6px}.head p{margin:0;color:#8a9e96;font-size:11px}.body{padding:18px 20px;overflow:auto;flex:1}h2{font-size:11px;font-weight:500;color:#8b9d96;margin:22px 0 12px}h2:first-child{margin-top:0}.modes{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}button{cursor:pointer;font:inherit;border:1px solid #e0eae5;color:#567b6f;background:#f1f7f4;border-radius:7px;padding:9px 6px;font-size:11px}button[aria-pressed=true]{background:#dceee7;border-color:#8ebdac;color:#267c60}.row{display:grid;grid-template-columns:76px 1fr 39px;align-items:center;gap:7px;margin:17px 0;font-size:12px}.row input{width:100%;min-width:0;accent-color:#418e73}.row output{font:10px ui-monospace,monospace;text-align:right;color:#78958a}.color{grid-template-columns:76px 1fr}.color input{height:27px;border:1px solid #dbe8e0;background:white;border-radius:5px;padding:2px}.actions{padding:15px 20px;border-top:1px solid #e4ece8;display:grid;grid-template-columns:1fr 1fr;gap:7px}.actions .primary{background:#317b62;border-color:#317b62;color:white}.toggle{width:100%;margin-top:5px}.hint{font-size:11px;line-height:1.7;color:#91a29a;margin:12px 0 0}.badge{position:fixed;bottom:20px;right:22px;color:#849d91;background:#ffffffb8;padding:8px 11px;border-radius:7px;font-size:11px}.hidden .panel,.hidden .badge{display:none}button:focus-visible,input:focus-visible{outline:2px solid #377e65;outline-offset:3px}@media(max-width:650px){.panel{left:12px;top:12px;bottom:12px;width:260px}.body{padding:14px}.head{padding:16px}.badge{display:none}}
+</style>
+<style>
+.panel{overflow:hidden}.head,.actions,.project-link{flex-shrink:0}.body{min-height:0}
+.project-link{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 10px;padding:0 20px 14px;font-size:11px;line-height:1.6;color:#63796f}
+.project-link a{display:inline-flex;align-items:center;min-height:32px;color:#315e50;text-decoration:none;border-radius:4px}
+.project-link a[href]:hover{text-decoration:underline}.project-link a:focus-visible{outline:2px solid #377e65;outline-offset:3px}
+.project-link a[aria-disabled=true]{color:#63796f;cursor:default}
+@media(max-width:650px){.project-link{padding:0 14px 10px}}
+</style>
+</head>
+<body>
+<div id="scene" aria-hidden="true"><canvas id="atmosphere"></canvas><canvas id="field"></canvas><canvas id="surface"></canvas><div id="veil-layer"></div></div>
+<aside class="panel" aria-label="衬光台"><div class="head"><h1>Lightfield Dial · 衬光台</h1><p>Created by Murphy Lyu · Sanyu Lab</p></div><div class="body">
+<h2>基础形态</h2><div class="modes"><button data-mode="bubbles" aria-pressed="true">大泡泡</button><button data-mode="membrane" aria-pressed="false">连生膜</button><button data-mode="focus" aria-pressed="false">聚焦场</button></div>
+<h2>形状与流动</h2>
+<label class="row">动态速度<input id="speed" type="range" min="20" max="220" value="100"><output>1.08×</output></label>
+<label class="row">活动范围<input id="travel" type="range" min="0" max="200" value="100"><output>87%</output></label>
+<label class="row">形变幅度<input id="morph" type="range" min="0" max="150" value="65"><output>150%</output></label>
+<label class="row">形体大小<input id="size" type="range" min="55" max="145" value="100"><output>122%</output></label>
+<label class="row" id="neck-row" style="display: none;">连接宽度<input id="neck" type="range" min="20" max="140" value="70"><output>70%</output></label>
+<h2>曲面与内部光场</h2>
+<label class="row">曲面显现<input id="surfaceLevel" type="range" min="0" max="100" value="52"><output>47%</output></label>
+<label class="row">轮廓柔化<input id="edgeSoft" type="range" min="0" max="30" value="5"><output>6px</output></label>
+<label class="row">边缘亮度<input id="rim" type="range" min="0" max="100" value="18"><output>50%</output></label>
+<label class="row">内部速度<input id="innerSpeed" type="range" min="0" max="200" value="85"><output>0.54×</output></label>
+<label class="row">内部流幅<input id="innerTravel" type="range" min="0" max="180" value="95"><output>90%</output></label>
+<label class="row">层次强度<input id="detail" type="range" min="0" max="150" value="100"><output>0%</output></label>
+<label class="row">光场密集度<input id="cluster" type="range" min="40" max="220" value="170"><output>165%</output></label>
+<h2>弥散与颜色</h2>
+<label class="row">色场柔化<input id="blur" type="range" min="0" max="95" value="36"><output>43px</output></label>
+<label class="row">白色覆盖<input id="veil" type="range" min="0" max="65" value="16"><output>19%</output></label>
+<label class="row">色彩浓度<input id="density" type="range" min="35" max="150" value="100"><output>110%</output></label>
+<label class="row color">薄荷绿<input id="mint" type="color" value="#94ddc5"></label>
+<label class="row color">水青色<input id="aqua" type="color" value="#86d9e6"></label>
+<label class="row color">冷蓝色<input id="ice" type="color" value="#b3d9f8"></label><button class="toggle" id="raw" aria-pressed="false">查看曲面结构</button>
+<p class="hint" id="description">完整曲面在画面中迁移、拉伸。内部多层色场独立流动；轮廓和弥散可以分别调节。</p>
+<button class="toggle" id="compare" aria-pressed="false">对比柔化效果</button></div><div class="actions"><button id="pause" aria-pressed="false">暂停动态</button><button id="reset">恢复基准</button><button id="export" class="primary">导出背景 HTML</button><button id="save">保存参数</button></div>
+<footer class="project-link"><a id="github-link" href="https://github.com/Murphy404/lightfield-dial" target="_blank" rel="noopener noreferrer" aria-label="在新标签页打开 Lightfield Dial 的 GitHub 仓库">GitHub ↗</a><span id="github-hint">喜欢这个工具？给它一颗 Star</span></footer>
+</aside>
+<div class="badge">按 E 隐藏 / 显示调节台</div>
+<script>
+(()=>{'use strict';
+const defaults={mode:'bubbles',speed:100,travel:100,morph:55,size:100,neck:70,blur:25,veil:9,density:110,mint:'#91dfbf',aqua:'#7fd9e5',ice:'#b3d9f8',surfaceLevel:52,edgeSoft:5,rim:18,innerSpeed:85,innerTravel:95,detail:100,cluster:170};
+const $=id=>document.getElementById(id);
+const numeric=Object.keys(defaults).filter(k=>typeof defaults[k]==='number'),all=[...numeric,'mint','aqua','ice'];
+const descriptions={bubbles:'完整曲面在画面中迁移、拉伸。内部多层色场独立流动；轮廓和弥散可以分别调节。',membrane:'相邻曲面之间形成柔软连接，连接随整体流向变宽、收拢。',focus:'曲面沿外围迁移，中央保留阅读区域；内部色彩持续交融。'};
+const config={...defaults};
+let paused=false,raw=false,compare=false;
+
+// The same self-contained renderer is used by the editor and downloaded HTML.
+function createRenderer(config,t=0){
+const $=id=>document.getElementById(id),layers=['atmosphere','field','surface'].map(id=>$(id)),contexts=layers.map(c=>c.getContext('2d')),reduced=matchMedia('(prefers-reduced-motion: reduce)');
+let W=1,H=1,ratio=1,last=0,raf=0,paused=false,raw=false;
+const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),rgba=(c,a)=>'rgba('+c.join(',')+','+Math.min(1,Math.max(0,a))+')';
+function resize(){W=innerWidth+200;H=innerHeight+200;ratio=Math.min(devicePixelRatio||1,1.5,1900/W);layers.forEach(c=>{c.width=Math.round(W*ratio);c.height=Math.round(H*ratio)});draw()}
+function path(ctx,points){ctx.beginPath();const n=points.length;ctx.moveTo(points[0].x,points[0].y);for(let i=0;i<n;i++){const a=points[(i+n-1)%n],b=points[i],c=points[(i+1)%n],d=points[(i+2)%n];ctx.bezierCurveTo(b.x+(c.x-a.x)/6,b.y+(c.y-a.y)/6,c.x-(d.x-b.x)/6,c.y-(d.y-b.y)/6,c.x,c.y)}ctx.closePath()}
+function bodyAt(i){let base=[[.01,.24,.43,.60],[1.02,-.04,.34,.44],[.97,1.14,.60,.60],[.07,1.17,.36,.39]][i];
+if(config.mode==='membrane')base=[[.02,.02,.40,.38],[.79,.23,.29,.30],[1.04,.89,.39,.43],[-.04,1.02,.39,.38]][i];
+if(config.mode==='focus'){const a=i*Math.PI/2-.7+t*.026*config.travel/100;base=[.5+Math.cos(a)*.77,.5+Math.sin(a)*.9,.42,.47]}
+const [x,y,rx,ry]=base,p=i*1.91,r=config.travel/100,unit=Math.min(innerWidth/1440,1.4),sz=config.size/100;
+return {x:100+x*innerWidth+(Math.sin(t*.19+p)*100+Math.sin(t*.073+p)*45)*r*unit,y:100+y*innerHeight+(Math.cos(t*.163+p)*70-Math.cos(p)*70+Math.sin(t*.097+p)*38)*r*unit,rx:innerWidth*rx*sz,ry:innerHeight*ry*sz,p,i}}
+function pointsFor(b){return Array.from({length:16},(_,j)=>{const a=j*Math.PI/8,m=config.morph/100;
+const r=1+m*(.1*Math.sin(3*a+t*.29+b.p)+.045*Math.cos(2*a-t*.21+b.p)+.035*Math.sin(5*a+t*.117+b.p));
+return{x:b.x+Math.cos(a)*b.rx*r,y:b.y+Math.sin(a)*b.ry*r}})}
+function pool(ctx,x,y,rx,ry,col,alpha){ctx.save();ctx.translate(x,y);ctx.scale(rx,ry);const g=ctx.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,rgba(col,alpha));g.addColorStop(.38,rgba(col,alpha*.75));g.addColorStop(.75,rgba(col,alpha*.20));g.addColorStop(1,rgba(col,0));ctx.fillStyle=g;ctx.fillRect(-1,-1,2,2);ctx.restore()}
+function blob(b){const pts=pointsFor(b),[atm,field,surface]=contexts,palette=[rgb(config.mint),rgb(config.aqua),rgb(config.ice)],strength=config.density/100;
+pool(atm,b.x,b.y,b.rx*1.10,b.ry*1.10,palette[b.i%3],.17*strength);
+field.save();path(field,pts);field.clip();
+const it=t*config.innerSpeed/100,move=config.innerTravel/100,details=config.detail/100;
+
+const count=Math.round(5+config.cluster*.055),normal=Math.pow(9/count,.30);
+function spot(j){const phase=b.p+j*2.399,anchor=[[.32,.01],[-.28,.23],[-.24,-.44],[.25,-.25]][b.i];
+return {x:b.x+b.rx*(anchor[0]+Math.sin(phase*.73)*.49+Math.sin(it*.26+phase)*.14*move),y:b.y+b.ry*(anchor[1]+Math.cos(phase*1.19)*.61+Math.cos(it*.19+phase)*.13*move),radius:.18+.10*(.5+.5*Math.sin(phase*1.71+it*.11)),col:palette[(j+b.i)%3],alpha:(j<2?.75:.60)*strength*normal*(j<2?1:details)*(1+.09*Math.sin(it*.23+phase))}}
+for(let j=0;j<count;j++){const s=spot(j);pool(field,s.x,s.y,b.rx*s.radius,b.ry*(s.radius+.03),s.col,s.alpha)}
+field.restore();
+surface.save();path(surface,pts);const g=surface.createLinearGradient(b.x-b.rx,b.y-b.ry,b.x+b.rx,b.y+b.ry);
+g.addColorStop(0,rgba(palette[b.i%3],.14));g.addColorStop(.45,rgba(palette[(b.i+1)%3],.13));g.addColorStop(.8,'rgba(255,255,255,.075)');g.addColorStop(1,rgba(palette[b.i%3],.05));surface.fillStyle=g;surface.fill();
+surface.save();surface.clip();
+for(let j=0;j<count;j++){const s=spot(j);pool(surface,s.x,s.y,b.rx*s.radius*.90,b.ry*s.radius,s.col,s.alpha*.35)}surface.restore();path(surface,pts);
+if(raw||config.rim){surface.strokeStyle=raw?rgba(palette[b.i%3],.65):'rgba(255,255,255,'+config.rim/100*.60+')';surface.lineWidth=raw?1.4:2.3;surface.stroke()}
+surface.restore()}
+function connector(a,b){const ctx=contexts[1],dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy),width=Math.min(a.ry,b.ry)*config.neck/100*.5*(1+.14*Math.sin(t*.24+a.p)),nx=-dy/len*width,ny=dx/len*width;
+ctx.beginPath();ctx.moveTo(a.x+nx,a.y+ny);ctx.bezierCurveTo(a.x+dx*.34+nx*.55,a.y+dy*.34+ny*.55,a.x+dx*.67+nx*.60,a.y+dy*.67+ny*.60,b.x+nx,b.y+ny);ctx.lineTo(b.x-nx,b.y-ny);ctx.bezierCurveTo(a.x+dx*.67-nx*.60,a.y+dy*.67-ny*.60,a.x+dx*.34-nx*.55,a.y+dy*.34-ny*.55,a.x-nx,a.y-ny);ctx.closePath();const g=ctx.createLinearGradient(a.x,a.y,b.x,b.y);g.addColorStop(0,rgba(rgb(config.mint),.19*config.density/100));g.addColorStop(.5,rgba(rgb(config.aqua),.12*config.density/100));g.addColorStop(1,rgba(rgb(config.mint),.19*config.density/100));ctx.fillStyle=g;ctx.fill()}
+function draw(){contexts.forEach(c=>{c.setTransform(ratio,0,0,ratio,0,0);c.clearRect(0,0,W,H)});const bodies=[0,1,2,3].map(bodyAt);if(config.mode==='membrane'){connector(bodies[0],bodies[1]);connector(bodies[1],bodies[2]);connector(bodies[3],bodies[2])}bodies.forEach(blob);
+if(config.mode==='focus'){const c=contexts[2],g=c.createRadialGradient(W*.5,H*.48,innerWidth*.05,W*.5,H*.48,innerWidth*.44);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.45,'rgba(255,255,255,.92)');g.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=g;c.fillRect(0,0,W,H)}}
+function frame(now){raf=0;if(paused||reduced.matches||document.hidden)return;if(now-last>=1000/30){t+=Math.min((now-last)/1000,.10)*config.speed/100;last=now;draw()}raf=requestAnimationFrame(frame)}
+function start(){if(!raf&&!paused&&!reduced.matches&&!document.hidden){last=performance.now();raf=requestAnimationFrame(frame)}}
+function render(showStructure,compare){raw=showStructure;layers[0].style.filter=raw?'none':'blur(60px)';layers[1].style.filter=raw?'none':'blur('+config.blur+'px)';layers[2].style.filter=raw?'none':'blur('+config.edgeSoft+'px)';layers[2].style.opacity=raw?'1':compare?'0':String(config.surfaceLevel/52);
+$('scene').style.filter=compare?'blur(36px)':'none';$('veil-layer').style.opacity=raw?'0':String(config.veil/100);draw()}
+function stop(){cancelAnimationFrame(raf);raf=0}
+addEventListener('resize',resize);
+document.addEventListener('visibilitychange',()=>{stop();start()});
+reduced.addEventListener('change',()=>{stop();draw();start()});
+resize();start();
+return {render,time:()=>t,setPaused(value){paused=value;if(paused)stop();else start()}};
+}
+
+const renderer=createRenderer(config);
+function apply(){
+all.forEach(id=>{$(id).value=config[id];const o=$(id).parentNode.querySelector('output');if(o)o.value=/speed/i.test(id)?(config[id]/100).toFixed(2)+'×':/blur|Soft/.test(id)?config[id]+'px':config[id]+'%'});
+document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===config.mode)));$('description').textContent=descriptions[config.mode];$('neck-row').style.display=config.mode==='membrane'?'grid':'none';renderer.render(raw,compare)}
+all.forEach(id=>$(id).oninput=()=>{config[id]=numeric.includes(id)?+$(id).value:$(id).value;apply()});
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{config.mode=b.dataset.mode;apply()});
+$('raw').onclick=()=>{raw=!raw;$('raw').setAttribute('aria-pressed',String(raw));$('raw').textContent=raw?'返回柔化效果':'查看曲面结构';apply()};
+$('compare').onclick=()=>{compare=!compare;$('compare').setAttribute('aria-pressed',String(compare));$('compare').textContent=compare?'返回分层曲面效果':'对比柔化效果';apply()};
+$('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'继续动态':'暂停动态';$('pause').setAttribute('aria-pressed',String(paused));renderer.setPaused(paused)};
+$('reset').onclick=()=>{Object.assign(config,defaults);raw=false;compare=false;$('raw').setAttribute('aria-pressed','false');$('raw').textContent='查看曲面结构';$('compare').setAttribute('aria-pressed','false');$('compare').textContent='对比柔化效果';apply()};
+$('save').onclick=()=>{try{localStorage.setItem('sanyu-lightfield-v1',JSON.stringify(config));$('save').textContent='参数已保存';setTimeout(()=>$('save').textContent='保存参数',1400)}catch{$('save').textContent='保存不可用'}};
+// Kept inline for offline exports; the smoke test checks this against LICENSE.
+const license=`MIT License
+
+Copyright (c) 2026 Murphy Lyu
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.`;
+
+function backgroundHtml(){
+const settings=JSON.stringify(config).replace(/</g,'\\u003c');
+return `<!doctype html>
+<!--
+${license}
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Animated background</title>
+<style>html{background:#fff}body{margin:0;overflow:hidden}#scene{position:fixed;inset:-100px;pointer-events:none}canvas,#veil-layer{position:absolute;inset:0}canvas{width:100%;height:100%;display:block}#veil-layer{background:#fff}</style>
+</head>
+<body>
+<div id="scene" aria-hidden="true"><canvas id="atmosphere"></canvas><canvas id="field"></canvas><canvas id="surface"></canvas><div id="veil-layer"></div></div>
+<script>
+'use strict';
+(${createRenderer.toString()})(${settings},${renderer.time()}).render(${raw},${compare});
+<\/script>
+</body>
+</html>`;
+}
+$('export').onclick=()=>{const url=URL.createObjectURL(new Blob([backgroundHtml()],{type:'text/html'})),a=document.createElement('a');a.href=url;a.download='lightfield-'+config.mode+'.html';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500)};
+addEventListener('keydown',e=>{if(e.key.toLowerCase()==='e'&&!/input|textarea/i.test(e.target.tagName))document.body.classList.toggle('hidden')});
+try{const saved=JSON.parse(localStorage.getItem('sanyu-lightfield-v1')||'null');if(saved){for(const k of all){if(typeof defaults[k]==='number'){if(Number.isFinite(saved[k])){const input=$(k);config[k]=Math.max(+input.min,Math.min(+input.max,saved[k]))}}else if(typeof saved[k]==='string'&&/^#[0-9a-f]{6}$/i.test(saved[k]))config[k]=saved[k]}if(typeof saved.mode==='string'&&Object.hasOwn(descriptions,saved.mode))config.mode=saved.mode}}catch{}
+if(location.search.includes('view=background'))document.body.classList.add('hidden');apply();
+})();</script>
+</body>
+</html>
